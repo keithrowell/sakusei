@@ -3,16 +3,16 @@
 $LOAD_PATH.unshift File.expand_path('../lib', __dir__)
 
 require 'minitest/autorun'
-require 'sakusei'
+require 'vueprint'
 
-module Sakusei
+module Vueprint
   class TestCase < Minitest::Test
     def fixtures_dir
       File.expand_path('fixtures', __dir__)
     end
 
     def temp_dir
-      @temp_dir ||= Dir.mktmpdir('sakusei_test')
+      @temp_dir ||= Dir.mktmpdir('vueprint_test')
     end
 
     def teardown

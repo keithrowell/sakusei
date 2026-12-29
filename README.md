@@ -1,35 +1,27 @@
-# Sakusei
+# Vueprint
 
-Sakusei is a build system for creating PDF documents from Markdown source files. It supports:
+Markdown in, finished documents out. Vueprint builds PDFs from Markdown, using Vue components for the parts Markdown can't draw and style packs for the look.
 
-- **Markdown to PDF conversion** via `md-to-pdf`
-- **ERB template evaluation** for dynamic content
-- **Hierarchical style packs** for consistent document styling
-- **File inclusion** for multi-file documents
-- **PDF concatenation** for combining multiple documents
+- **Markdown:** write the words, and nothing about how they look.
+- **Vue components:** charts, tables, covers and sign-off blocks, rendered when the document is built.
+- **Style packs:** type, colour, headers and footers, kept in one folder and shared by every document.
+- **Includes and ERB:** build a long document from several files, with values filled in as it builds.
 
----
-
-**Sakusei** (作成) — from the Japanese words meaning "creation," "making," or "craft."
-
-Like a master artisan refining their craft, Sakusei transforms raw Markdown into beautifully crafted PDF documents. Every document is an act of creation — structured, styled, and brought to life with precision.
-
-The name embodies the philosophy behind this tool: documents aren't just generated, they're _crafted_.
-
+Vueprint was called Sakusei until version 0.7. Style packs in a `.sakusei` folder still work, and new ones go in `.vueprint`.
 
 ## Installation
 
 ### Ruby Gem
 
 ```bash
-gem install sakusei
+gem install vueprint
 ```
 
 ### Build from Source
 
 ```bash
-git clone https://github.com/keithrowell/sakusei
-cd sakusei
+git clone https://github.com/keithrowell/vueprint
+cd vueprint
 bundle install
 rake install
 ```
@@ -44,37 +36,37 @@ rake install
 ### Build a PDF from Markdown
 
 ```bash
-sakusei build document.md
+vueprint build document.md
 ```
 
 Or simply (build is the default command):
 
 ```bash
-sakusei document.md
+vueprint document.md
 ```
 
 Extension is optional - `.md`, `.text`, or `.markdown` will be tried:
 
 ```bash
-sakusei document    # Looks for document.md, document.text, or document.markdown
+vueprint document    # Looks for document.md, document.text, or document.markdown
 ```
 
 Auto-open after building:
 
 ```bash
-sakusei document.md --open
+vueprint document.md --open
 ```
 
 ### Initialize a Style Pack
 
 ```bash
-sakusei init my_company
+vueprint init my_company
 ```
 
 ### Concatenate PDFs
 
 ```bash
-sakusei concat part1.pdf part2.pdf -o combined.pdf
+vueprint concat part1.pdf part2.pdf -o combined.pdf
 ```
 
 ## Examples
@@ -89,7 +81,6 @@ Plain Markdown — headings, lists, a table, a blockquote — built with the def
 **Date:** 14 April 2026
 **Attendees:** Sarah Chen, Marcus Webb, Priya Nair
 
----
 
 ## Goals for This Sprint
 
@@ -118,7 +109,7 @@ The team aligned on three priorities for the next two weeks:
 > Flag anything at risk by end of day Wednesday.
 ```
 
-Built with `sakusei build getting-started.md`:
+Built with `vueprint build getting-started.md`:
 
 [![Project Kickoff Notes PDF](examples/getting-started-screenshot.png)](examples/getting-started.pdf)
 
@@ -206,7 +197,7 @@ can act on.
 ]' />
 ```
 
-Built with `sakusei build meridian-proposal.md -s kd-consulting`:
+Built with `vueprint build meridian-proposal.md -s kd-consulting`:
 
 [![Meridian Property Group proposal PDF](examples/meridian-proposal-screenshot.png)](examples/meridian-proposal.pdf)
 
@@ -215,10 +206,10 @@ The full source is at [`examples/meridian-proposal.md`](examples/meridian-propos
 
 ## Style Packs
 
-Style packs are stored in `.sakusei/style_packs/` directories. Sakusei searches for style packs by walking up the directory tree from your source file.
+Style packs are stored in `.vueprint/style_packs/` directories. Vueprint searches for style packs by walking up the directory tree from your source file.
 
 ```
-.sakusei/
+.vueprint/
 └── style_packs/
     └── my_company/
         ├── config.js      # md-to-pdf configuration
@@ -303,7 +294,7 @@ This content will not be split across pages.
 
 ## Build Scripts
 
-Create a `.sakusei_build` file for complex builds:
+Create a `.vueprint_build` file for complex builds:
 
 ```yaml
 steps:
