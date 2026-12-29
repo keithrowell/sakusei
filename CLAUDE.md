@@ -13,7 +13,7 @@ bundle exec rake test
 Run a single test file:
 
 ```bash
-ruby -Ilib -Itest test/vueprint/test_builder_break_syntax.rb
+ruby -Ilib -Itest test/sakusei/test_builder_break_syntax.rb
 ```
 
 Build and install the gem locally:
@@ -25,35 +25,35 @@ rake install
 Build a PDF from one of the examples:
 
 ```bash
-bundle exec vueprint build examples/getting-started.md
+bundle exec sakusei build examples/getting-started.md
 ```
 
 Live-preview a markdown file in the browser:
 
 ```bash
-bundle exec vueprint-preview examples/getting-started.md
+bundle exec sakusei-preview examples/getting-started.md
 ```
 
 ## Architecture
 
-Vueprint ships two CLIs:
+Sakusei ships two CLIs:
 
-- `bin/vueprint` (Thor) — the build CLI that produces PDFs.
-- `bin/vueprint-preview` — a separate live-render binary backed by `Vueprint::PreviewServer`. Watches the source file, its `@include` partials, the active style pack, and referenced images; re-renders to HTML on change via `npx md-to-pdf --as-html` and reloads the browser tab. Loads paged.js from a CDN so `@page`/`page-break-*` rules are visible as document pages. Use this for fast iteration; use `vueprint build` for the final PDF.
+- `bin/sakusei` (Thor) — the build CLI that produces PDFs.
+- `bin/sakusei-preview` — a separate live-render binary backed by `Sakusei::PreviewServer`. Watches the source file, its `@include` partials, the active style pack, and referenced images; re-renders to HTML on change via `npx md-to-pdf --as-html` and reloads the browser tab. Loads paged.js from a CDN so `@page`/`page-break-*` rules are visible as document pages. Use this for fast iteration; use `sakusei build` for the final PDF.
 
 Both CLIs share the multi-stage build pipeline.
 
 ### Build pipeline
 
-`Builder#build` in `lib/vueprint/builder.rb` runs these steps in order:
+`Builder#build` in `lib/sakusei/builder.rb` runs these steps in order:
 
-1. **StylePack.discover** — walks up the directory tree from the source file, looking for `.vueprint/style_packs/<name>/` at each level. Falls back to the built-in pack at `lib/templates/default_style_pack/`.
+1. **StylePack.discover** — walks up the directory tree from the source file, looking for `.sakusei/style_packs/<name>/` at each level. Falls back to the built-in pack at `lib/templates/default_style_pack/`.
 2. **FileResolver** — resolves `<!-- @include ./file.md -->` directives and concatenates the content.
 3. **ErbProcessor** — evaluates ERB in the markdown. Available helpers: `today(format)`, `env(name, default)`, `sh(command)`, `include_file(path)`, `image_path(relative_path)`, `document_headings(path)`.
 4. **expand_break_syntax** — expands `::break::` shorthand to `<div class="page-break"></div>`.
-5. **VueProcessor** — finds `<vue-component name="Foo" prop="value" />` tags, renders them server-side via `lib/vueprint/vue_renderer.js` using Node.js + `@vue/server-renderer` in a single batched call.
+5. **VueProcessor** — finds `<vue-component name="Foo" prop="value" />` tags, renders them server-side via `lib/sakusei/vue_renderer.js` using Node.js + `@vue/server-renderer` in a single batched call.
 6. **HeadingWrapper** — wraps h2/h3 headings with their immediately following content block in keep-together divs to prevent orphaned headings.
-7. **MdToPdfConverter** / **HtmlConverter** — both extend `ConverterBase` (`lib/vueprint/converter_base.rb`) and assemble the `npx md-to-pdf` command with config, stylesheets, and header/footer from the style pack. `MdToPdfConverter` runs it in a temp dir and returns the PDF path; `HtmlConverter` adds `--as-html` and returns the HTML string (used by the live preview server).
+7. **MdToPdfConverter** / **HtmlConverter** — both extend `ConverterBase` (`lib/sakusei/converter_base.rb`) and assemble the `npx md-to-pdf` command with config, stylesheets, and header/footer from the style pack. `MdToPdfConverter` runs it in a temp dir and returns the PDF path; `HtmlConverter` adds `--as-html` and returns the HTML string (used by the live preview server).
 
 `Builder#build_html` runs stages 1–6 and ends in `HtmlConverter`, sharing the pipeline with `Builder#build` so the preview matches the final PDF.
 
@@ -71,7 +71,7 @@ A style pack is a directory containing:
 
 `lib/templates/base.css` is always applied first and provides keep-together rules for tables, code blocks, blockquotes, images, and common custom classes.
 
-Style pack discovery walks up the directory tree from the source file; a named pack can live in any ancestor's `.vueprint/` directory, or in `.sakusei/`, the name from before 0.7 (`CONFIG_DIRS`). The default pack in `lib/templates/default_style_pack/` is the final fallback.
+Style pack discovery walks up the directory tree from the source file; a named pack can live in any ancestor's `.sakusei/` directory. The default pack in `lib/templates/default_style_pack/` is the final fallback.
 
 ### Vue component system
 
@@ -83,4 +83,4 @@ Vue components support named slots via `<template #slotname>...</template>` insi
 
 ### Tests
 
-Tests use Minitest. Fixtures live in `test/fixtures/` (markdown samples and stub style packs). `test/test_vue_renderer.js` is a standalone Node.js test for the JS renderer. The base test class `Vueprint::TestCase` provides `fixtures_dir` and a `temp_dir` that auto-cleans on teardown.
+Tests use Minitest. Fixtures live in `test/fixtures/` (markdown samples and stub style packs). `test/test_vue_renderer.js` is a standalone Node.js test for the JS renderer. The base test class `Sakusei::TestCase` provides `fixtures_dir` and a `temp_dir` that auto-cleans on teardown.

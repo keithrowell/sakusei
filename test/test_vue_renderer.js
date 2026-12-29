@@ -5,7 +5,7 @@ const path = require('path')
 const os = require('os')
 const assert = require('assert')
 
-const RENDERER = path.resolve(__dirname, '../lib/vueprint/vue_renderer.js')
+const RENDERER = path.resolve(__dirname, '../lib/sakusei/vue_renderer.js')
 // Walk upward from __dirname to find the directory containing test_project/
 // (works from both the main repo and any worktree depth)
 function findProjectDir() {
@@ -32,7 +32,7 @@ function render(jobs) {
 }
 
 function makeTempVue(name, source) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'vueprint-vue-'))
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sakusei-vue-'))
   const file = path.join(dir, `${name}.vue`)
   fs.writeFileSync(file, source)
   return { dir, file }
@@ -136,7 +136,7 @@ test('returns css for components with scoped styles', () => {
 })
 
 test('renders nested component (child imported by parent)', () => {
-  const childDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vueprint-vue-'))
+  const childDir = fs.mkdtempSync(path.join(os.tmpdir(), 'sakusei-vue-'))
   const childFile = path.join(childDir, 'Child.vue')
   fs.writeFileSync(childFile, '<template><span>child output</span></template>')
 

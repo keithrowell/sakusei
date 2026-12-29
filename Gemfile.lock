@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    vueprint (0.7.0)
+    sakusei (0.6.1)
       base64 (~> 0.2)
       erb (~> 4.0)
       listen (~> 3.8)
@@ -78,7 +78,7 @@ DEPENDENCIES
   minitest (~> 5.0)
   rake (~> 13.0)
   rubocop (~> 1.0)
-  vueprint!
+  sakusei!
 
 BUNDLED WITH
    2.7.2
